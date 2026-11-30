@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## Unreleased
+* [Docs] `activity.stopDetectionDelay` (iOS) is in milliseconds, which its documentation didn't say. Before version 5 it was in minutes. Multiply an older value by 60000: `2` (minutes) becomes `120000` (react-native-background-geolocation #2691) (WO-210)
+
 ## 5.3.9 &mdash; 2026-10-15
 * [Docs] `removeGeofences` says what each form removes: with no argument, every geofence; with a list of identifiers, the geofences it names; with an empty list, none. An empty list used to remove every geofence in every SDK; it removes none from each SDK's next release. The `removeGeofences` row of the response-RPC table in `HttpConfig` says the same of `["removeGeofences"]` and `["removeGeofences", []]`. (WO-055)
 * [Docs] `LocationFilter.trackingAccuracyThreshold` and `odometerAccuracyThreshold` say what `0` means: no accuracy limit, so no location is discarded or ignored for its accuracy. The valid range has always included `0` without saying so. (WO-110)
