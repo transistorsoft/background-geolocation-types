@@ -320,20 +320,34 @@ export interface ActivityConfig {
   disableMotionActivityUpdates?: boolean;
 
   /**
-   * Delays the iOS stop-detection system from engaging after the device
-   * becomes stationary. Defaults to `0` (engage immediately). [iOS only]
+   * Time in **milliseconds** to wait, once the device is detected as not
+   * moving, before the stop-detection system engages. Defaults to `0`.
+   * [iOS only]
    *
-   * When the stop-detection system engages, location services are temporarily
-   * turned off and only the accelerometer is monitored. The delay timer starts
-   * when the device is detected as stationary and is cancelled if any movement
-   * is detected before it expires. Setting `stopDetectionDelay` to a non-zero
-   * value helps avoid false stops at traffic lights or brief pauses.
+   * A delay helps avoid false stops at traffic lights or brief pauses. The SDK
+   * keeps recording locations during the delay, and cancels it when it detects a
+   * moving activity, such as `in_vehicle` or `on_foot`. A change of location
+   * alone does not cancel it.
+   *
+   * A delay under `1000`, including the default `0`, waits one
+   * {@link ActivityConfig.activityRecognitionInterval} (10 seconds by default)
+   * instead. Either way, stop-detection engages only if the device is still not
+   * moving when the wait ends.
+   *
+   * Once engaged, stop-detection lasts for {@link GeoConfig.stopTimeout}, and new
+   * locations are normally discarded while it runs. It ends early when the SDK
+   * detects a moving activity. Otherwise the device becomes stationary.
    *
    * Enable {@link LoggerConfig.debug} to observe stop-detection in action —
-   * the SDK emits a sound effect and local notifications when location services
-   * toggle on and off.
+   * the SDK emits a sound effect and local notifications as each stage begins.
    *
    * ![](https://dl.dropbox.com/scl/fi/fhkz97f9jl4omnv7y30by/ios-stop-detection-timing.png?rlkey=cvs9h2nnngmmz9bwh1vg3796g&dl=1)
+   *
+   * ## ⚠️ Warning
+   *
+   * Before version 5 (version 9 of the Capacitor plugin) this value was in
+   * **minutes**. Multiply an older value by `60000`: 2 minutes is `120000`. The
+   * SDK logs a warning when the value is between `1` and `999`.
    */
   stopDetectionDelay?: number;
 }
