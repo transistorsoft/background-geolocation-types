@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## 5.4.0 &mdash; 2026-12-09
 * [Changed] The package ships an ES module build (`dist/esm/`) beside the CommonJS one. Bundlers that load ES modules (Angular, Vite, webpack, Metro with package exports) now take it, so Angular no longer warns that `@transistorsoft/background-geolocation-types` "is not ESM" on every build. `require()` and every other resolution get the same CommonJS file as before, and the exports are unchanged.
 * [Docs] `activity.stopDetectionDelay` (iOS) is in milliseconds, which its documentation didn't say. Before version 5 it was in minutes. Multiply an older value by 60000: `2` (minutes) becomes `120000` (react-native-background-geolocation #2691) (WO-210)
 
