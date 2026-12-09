@@ -48,7 +48,8 @@ step "3. the tarball"
 npm pack --silent --pack-destination "$WORK" >/dev/null || fail "npm pack"
 TARBALL="$(ls "$WORK"/*.tgz)"
 tar -tzf "$TARBALL" > "$WORK/contents"
-for want in package/package.json package/dist/index.d.ts package/dist/index.js; do
+for want in package/package.json package/dist/index.d.ts package/dist/index.js \
+            package/dist/esm/index.js package/dist/esm/index.d.ts package/dist/esm/package.json; do
   grep -qx "$want" "$WORK/contents" || fail "the tarball has no $want"
 done
 bad="$(grep -E '^package/(src|tools|scripts|node_modules|\.github|assets|docs)/|^package/RELEASING\.md$' "$WORK/contents" || true)"
@@ -79,7 +80,11 @@ for mode in "node16 node16" "esnext bundler"; do
   "$ROOT/node_modules/.bin/tsc" --strict --noEmit --skipLibCheck false --module "$1" --moduleResolution "$2" index.ts \
     || fail "a strict consumer does not compile under moduleResolution $2"
 done
-ok "strict TypeScript compiles under node16 and bundler resolution"
+# An .mts file is an ES module under node16, so it resolves the "import" condition (dist/esm/).
+cp index.ts index.mts
+"$ROOT/node_modules/.bin/tsc" --strict --noEmit --skipLibCheck false --module node16 --moduleResolution node16 index.mts \
+  || fail "a strict ES module consumer does not compile under moduleResolution node16"
+ok "strict TypeScript compiles under node16 (CommonJS and ES module consumers) and bundler resolution"
 node -e '
   const t = require("@transistorsoft/background-geolocation-types");
   if (t.Event.Location !== "location" || t.DesiredAccuracy.High !== -1 || t.LogLevel.Verbose !== 5) {
@@ -87,6 +92,19 @@ node -e '
     process.exit(1);
   }' || fail "the enums are not there at runtime"
 ok "require() returns the enums with their values"
+# The two builds come from one source, but nothing else would notice the ES module build
+# losing an export, or "import" resolving back to the CommonJS file.
+node --input-type=module -e '
+  import * as esm from "@transistorsoft/background-geolocation-types";
+  import { createRequire } from "node:module";
+  const where = import.meta.resolve("@transistorsoft/background-geolocation-types");
+  if (!where.endsWith("/dist/esm/index.js")) { console.error("import resolved to", where); process.exit(1); }
+  const cjs = createRequire(import.meta.url)("@transistorsoft/background-geolocation-types");
+  const a = Object.keys(esm).sort(), b = Object.keys(cjs).filter((k) => k !== "__esModule").sort();
+  const same = JSON.stringify(a) === JSON.stringify(b) && a.every((k) => JSON.stringify(esm[k]) === JSON.stringify(cjs[k]));
+  if (!same) { console.error("ES module exports:", a.join(" ")); console.error("CommonJS exports:", b.join(" ")); process.exit(1); }' \
+  || fail "import() does not give the ES module build with the same exports as require()"
+ok "import() resolves dist/esm/index.js, with the same exports and values as require()"
 
 echo
 echo "${GREEN}preflight passed${RESET} — $NAME@$VERSION"
