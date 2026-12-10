@@ -793,6 +793,33 @@ export interface BackgroundGeolocationAPI extends BackgroundGeolocationEvents {
    *
    * See {@link CurrentPositionRequest}.
    *
+   * ## How the location is chosen
+   *
+   * The SDK returns at once a location that meets both `desiredAccuracy` and
+   * `maximumAge`, whether the device fixed it before the call or during it.
+   * Otherwise it collects up to `samples` new locations and returns the best
+   * of them. A location the device fixed before the call, such as the last
+   * known location the OS often delivers first, is never one of those samples.
+   *
+   * At the `timeout`, the call returns the best new location it received.
+   * With none, it returns the last known location, whatever its age, if the
+   * SDK has one. Set `allowStale: false` to refuse a location fixed before
+   * the call that is older than `maximumAge`; the call then rejects with a
+   * timeout error (`408`) instead.
+   *
+   * ## iOS
+   *
+   * When iOS reports an error during the call, such as
+   * `kCLErrorLocationUnknown`, and no location follows within 5 seconds, the
+   * call ends then as it would at its `timeout`. With nothing to return, it
+   * rejects with iOS's error rather than `408`.
+   *
+   * ## ⚠️ Warning
+   *
+   * With the default `allowStale: true`, the returned location can be older
+   * than `maximumAge`, by minutes or more. Check its `timestamp`, or set
+   * `allowStale: false`.
+   *
    * ## Error Codes
    *
    * See {@link LocationError}.
@@ -818,10 +845,10 @@ export interface BackgroundGeolocationAPI extends BackgroundGeolocationEvents {
    * @example
    * ```ts
    * const location = await BackgroundGeolocation.getCurrentPosition({
-   *   timeout: 30,          // 30 second timeout to fetch location
-   *   maximumAge: 5000,     // Accept the last-known-location if not older than 5000 ms.
-   *   desiredAccuracy: 10,  // Try to fetch a location with an accuracy of `10` meters.
-   *   samples: 3,           // How many location samples to attempt.
+   *   timeout: 30,          // Seconds to wait for new locations.
+   *   maximumAge: 5000,     // Return at once a location no older than 5000 ms...
+   *   desiredAccuracy: 10,  // ...that is accurate to 10 meters or better.
+   *   samples: 3,           // Otherwise sample up to 3 new locations; return the best.
    *   extras: {             // Custom meta-data.
    *     "route_id": 123
    *   }

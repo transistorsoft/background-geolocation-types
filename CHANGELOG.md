@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+* [Added] `CurrentPositionRequest.allowStale` (default `true`). With `allowStale: false`, `getCurrentPosition()` returns a location the device fixed before the call only when it is no older than `maximumAge` when the call returns, and a new location at any age; with nothing it may return, it rejects with a timeout error (`408`). With the default, the call returns the last known location at the `timeout`, whatever its age, when no new location arrived (react-native-background-geolocation #2683) (WO-224)
+* [Docs] `getCurrentPosition()` and `CurrentPositionRequest` say how the location is chosen. `maximumAge` is the age up to which a location ends the call at once, and a limit only with `allowStale: false`: it said the call accepts a location "if it is no older than" it, but by default the call can return an older one at the `timeout`. `timeout` says what the call returns then. `samples` says that a location fixed before the call is not a sample. `desiredAccuracy` ends the call early only together with `maximumAge`, so never with the default `maximumAge` of `0`. On iOS, an error from iOS during the call ends it 5 seconds later if no location follows (WO-224)
+
 ## 5.4.0 &mdash; 2026-12-09
 * [Changed] The package ships an ES module build (`dist/esm/`) beside the CommonJS one. Bundlers that load ES modules (Angular, Vite, webpack, Metro with package exports) now take it, so Angular no longer warns that `@transistorsoft/background-geolocation-types` "is not ESM" on every build. `require()` and every other resolution get the same CommonJS file as before, and the exports are unchanged.
 * [Docs] `activity.stopDetectionDelay` (iOS) is in milliseconds, which its documentation didn't say. Before version 5 it was in minutes. Multiply an older value by 60000: `2` (minutes) becomes `120000` (react-native-background-geolocation #2691) (WO-210)
