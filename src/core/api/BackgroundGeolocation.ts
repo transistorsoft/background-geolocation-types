@@ -814,6 +814,15 @@ export interface BackgroundGeolocationAPI extends BackgroundGeolocationEvents {
    * call ends then as it would at its `timeout`. With nothing to return, it
    * rejects with iOS's error rather than `408`.
    *
+   * On the iOS Simulator, a fixed location (a custom location, or
+   * `xcrun simctl location <device> set`) sends no new locations: the call
+   * receives only the one the Simulator already has, from before the call.
+   * With the default `maximumAge: 0`, the call waits out its whole `timeout`
+   * before it returns that location. Pass a `maximumAge` long enough to
+   * accept it, or play a route such as City Run
+   * (`xcrun simctl location <device> run "City Run"`), which sends new
+   * locations. Devices keep delivering new locations.
+   *
    * ## ⚠️ Warning
    *
    * With the default `allowStale: true`, the returned location can be older

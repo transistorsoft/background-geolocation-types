@@ -83,7 +83,9 @@ export interface CurrentPositionRequest {
 
   /**
    * Age in **milliseconds** up to which a location ends the call at once.
-   * Default `0`: the call always waits for new locations.
+   * Default `0`: the call always waits for new locations, which an iOS
+   * Simulator with a fixed location never sends (see
+   * {@link BackgroundGeolocation.getCurrentPosition}).
    *
    * A location no older than `maximumAge` that also meets `desiredAccuracy`
    * is returned immediately, whether the device fixed it before the call or
